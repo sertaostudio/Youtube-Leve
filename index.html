@@ -315,7 +315,7 @@
                 }
 
                 if (videoId) {
-                    htmlGerado = '<iframe src="https://www.youtube.com/embed/' + videoId + '?autoplay=1" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>';
+                    htmlGerado = '<iframe src="https://www.youtube.com/embed/' + videoId + '" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>';
                 } else {
                     alert('Não foi possível identificar o ID do vídeo do YouTube.');
                     return;
@@ -340,7 +340,7 @@
                 }
             } 
             else {
-                htmlGerado = '<video controls autoplay src="' + url + '"></video>';
+                htmlGerado = '<video controls src="' + url + '"></video>';
             }
 
             playerContainer.innerHTML = htmlGerado;
