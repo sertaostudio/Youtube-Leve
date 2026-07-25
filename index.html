@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LitePlayer | Teste de Mídia</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: #0a0a0c;
+            color: #ffffff;
+            overflow: hidden;
+            height: 100vh;
+        }
+
+        header {
+            background-color: #131316;
+            border-bottom: 1px solid #27272a;
+            padding: 10px 20px;
+            display: -webkit-box;
+            display: -webkit-flex;
+            display: flex;
+            -webkit-box-align: center;
+            -webkit-align-items: center;
+            align-items: center;
+            -webkit-box-pack: justify;
+            -webkit-justify-content: space-between;
+            justify-content: space-between;
+            height: 60px;
+        }
+
+        .logo {
+            font-size: 20px;
+            font-weight: bold;
+            letter-spacing: -0.5px;
+        }
+
+        .logo span {
+            color: #ff0055;
+        }
+
+        .search-container {
+            display: -webkit-box;
+            display: -webkit-flex;
+            display: flex;
+            width: 70%;
+            max-width: 650px;
+        }
+
+        input {
+            width: 100%;
+            background-color: #1c1c21;
+            border: 1px solid #27272a;
+            border-radius: 6px;
+            padding: 10px 14px;
+            color: #ffffff;
+            font-size: 14px;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: #ff0055;
+        }
+
+        button {
+            background-color: #ff0055;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            padding: 0 20px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-left: 8px;
+        }
+
+        button:hover {
+            background-color: #dd004b;
+        }
+
+        .container {
+            display: -webkit-box;
+            display: -webkit-flex;
+            display: flex;
+            height: calc(100vh - 60px);
+        }
+
+        .player-section {
+            -webkit-box-flex: 3;
+            -webkit-flex: 3;
+            flex: 3;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .video-wrapper {
+            position: relative;
+            width: 100%;
+            padding-top: 56.25%;
+            background-color: #000;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 1px solid #27272a;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        .video-wrapper iframe, 
+        .video-wrapper video {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        .video-info {
+            margin-top: 15px;
+        }
+
+        .video-info h1 {
+            font-size: 22px;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .video-info p {
+            color: #a0a0aa;
+            font-size: 14px;
+        }
+
+        .sidebar-section {
+            -webkit-box-flex: 1;
+            -webkit-flex: 1;
+            flex: 1;
+            border-left: 1px solid #27272a;
+            background-color: #131316;
+            padding: 20px;
+            overflow-y: auto;
+            max-width: 320px;
+        }
+
+        .sidebar-title {
+            font-size: 13px;
+            font-weight: bold;
+            color: #a0a0aa;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .history-item {
+            display: -webkit-box;
+            display: -webkit-flex;
+            display: flex;
+            align-items: flex-start;
+            padding: 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-bottom: 8px;
+            background-color: #1c1c21;
+            border: 1px solid transparent;
+            gap: 12px;
+        }
+
+        .history-item:hover {
+            background-color: #27272a;
+            border-color: #ff0055;
+        }
+
+        .thumb-placeholder {
+            width: 70px;
+            height: 40px;
+            background-color: #27272a;
+            border-radius: 4px;
+            display: -webkit-box;
+            display: -webkit-flex;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #ff0055;
+            font-weight: bold;
+            font-size: 12px;
+            margin-right: 12px;
+            flex-shrink: 0;
+            overflow: hidden;
+            border: 1px solid #3f3f46;
+        }
+
+        .thumb-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .thumb-letter {
+            color: #ff0055;
+            font-weight: bold;
+            font-size: 12px;
+        }
+
+        .item-title {
+            font-size: 13px;
+            color: #ffffff;
+            line-height: 1.3;
+            word-break: break-word;
+            overflow-wrap: anywhere;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            max-width: 100%;
+        }
+
+        .item-content {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .item-source {
+            font-size: 11px;
+            color: #a0a0aa;
+            margin-top: 3px;
+        }
+
+        @media (max-width: 800px) {
+            .container { 
+                -webkit-box-direction: normal; 
+                -webkit-box-orient: vertical; 
+                -webkit-flex-direction: column; 
+                flex-direction: column; 
+                overflow-y: auto; 
+            }
+            .sidebar-section { 
+                max-width: 100%; 
+                border-left: none; 
+                border-top: 1px solid #27272a; 
+            }
+            body { 
+                overflow: auto; 
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">Lite<span>Player</span></div>
+        <div class="search-container">
+            <input type="text" id="urlInput" placeholder="Cole aqui o link do YouTube, Google Drive ou MP4 direto...">
+            <button onclick="carregarVideo()">Assistir</button>
+        </div>
+    </header>
+
+    <div class="container">
+        <section class="player-section">
+            <div class="video-wrapper" id="playerContainer">
+                <div style="position: absolute; top:50%; left:50%; -webkit-transform: translate(-50%, -50%); transform: translate(-50%, -50%); color: #a0a0aa; text-align:center; width: 90%;">
+                    <p style="font-size: 16px; margin-bottom: 10px;">Clique em um dos vídeos de teste ao lado na barra lateral</p>
+                    <p style="font-size: 13px; color: #71717a;">Ou insira um link customizado no campo superior.</p>
+                </div>
+            </div>
+            
+            <div class="video-info">
+                <h1 id="videoTitle">Nenhum vídeo ativo</h1>
+                <p id="videoStatus">Aguardando seleção de mídia...</p>
+            </div>
+        </section>
+
+        <section class="sidebar-section">
+            <div class="sidebar-title">Lista de Testes</div>
+            <div id="historyList"></div>
+        </section>
+    </div>
+
+    <script>
+        var playerContainer = document.getElementById('playerContainer');
+        var videoTitle = document.getElementById('videoTitle');
+        var videoStatus = document.getElementById('videoStatus');
+        var urlInput = document.getElementById('urlInput');
+        var historyList = document.getElementById('historyList');
+
+        urlInput.addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') carregarVideo();
+        });
+
+        function carregarVideo(urlForçada) {
+            var url = urlForçada || urlInput.value.trim();
+            if (!url) return;
+
+            var htmlGerado = '';
+            var tipo = 'Direto / MP4';
+            var titulo = 'Vídeo Externo';
+
+            if (url.indexOf('youtube.com') !== -1 || url.indexOf('youtu.be') !== -1) {
+                tipo = 'YouTube';
+                titulo = 'Vídeo do YouTube';
+                var videoId = '';
+                
+                if (url.indexOf('v=') !== -1) {
+                    videoId = url.split('v=')[1].split('&')[0];
+                } else if (url.indexOf('youtu.be/') !== -1) {
+                    videoId = url.split('youtu.be/')[1].split('?')[0];
+                } else if (url.indexOf('embed/') !== -1) {
+                    videoId = url.split('embed/')[1].split('?')[0];
+                } else if (url.indexOf('shorts/') !== -1) {
+                    videoId = url.split('shorts/')[1].split('?')[0];
+                }
+
+                if (videoId) {
+                    htmlGerado = '<iframe src="https://www.youtube.com/embed/' + videoId + '?autoplay=1" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>';
+                } else {
+                    alert('Não foi possível identificar o ID do vídeo do YouTube.');
+                    return;
+                }
+            } 
+            else if (url.indexOf('drive.google.com') !== -1) {
+                tipo = 'Google Drive';
+                titulo = 'Arquivo do Google Drive';
+                var driveId = '';
+                
+                if (url.indexOf('/d/') !== -1) {
+                    driveId = url.split('/d/')[1].split('/')[0];
+                } else if (url.indexOf('id=') !== -1) {
+                    driveId = url.split('id=')[1].split('&')[0];
+                }
+
+                if (driveId) {
+                    htmlGerado = '<iframe src="https://drive.google.com/file/d/' + driveId + '/preview" allowfullscreen></iframe>';
+                } else {
+                    alert('Não foi possível identificar o ID do arquivo do Google Drive.');
+                    return;
+                }
+            } 
+            else {
+                htmlGerado = '<video controls autoplay src="' + url + '"></video>';
+            }
+
+            playerContainer.innerHTML = htmlGerado;
+            videoTitle.textContent = titulo;
+            videoStatus.textContent = 'Origem detectada: ' + tipo;
+
+            if (!urlForçada) {
+                adicionarAoHistorico(url, tipo, 'Vídeo Customizado');
+                urlInput.value = '';
+            }
+        }
+
+        function extrairIdDoYouTube(url) {
+            if (url.indexOf('v=') !== -1) {
+                return url.split('v=')[1].split('&')[0];
+            }
+            if (url.indexOf('youtu.be/') !== -1) {
+                return url.split('youtu.be/')[1].split('?')[0];
+            }
+            if (url.indexOf('embed/') !== -1) {
+                return url.split('embed/')[1].split('?')[0];
+            }
+            if (url.indexOf('shorts/') !== -1) {
+                return url.split('shorts/')[1].split('?')[0];
+            }
+            return '';
+        }
+
+        function extrairIdDoDrive(url) {
+            if (url.indexOf('/d/') !== -1) {
+                return url.split('/d/')[1].split('/')[0];
+            }
+            if (url.indexOf('id=') !== -1) {
+                return url.split('id=')[1].split('&')[0];
+            }
+            return '';
+        }
+
+        function obterUrlDaCapa(url, tipo) {
+            if (tipo === 'YouTube') {
+                var videoId = extrairIdDoYouTube(url);
+                if (videoId) {
+                    return 'https://img.youtube.com/vi/' + videoId + '/hqdefault.jpg';
+                }
+            }
+
+            if (tipo === 'Google Drive') {
+                var driveId = extrairIdDoDrive(url);
+                if (driveId) {
+                    return 'https://drive.google.com/thumbnail?id=' + driveId;
+                }
+            }
+
+            return '';
+        }
+
+        function adicionarAoHistorico(url, tipo, labelOpcional) {
+            var item = document.createElement('div');
+            item.className = 'history-item';
+            var urlEscapada = url.replace(/"/g, '&quot;');
+            item.setAttribute('onclick', 'carregarVideo("' + urlEscapada + '")');
+
+            var exibicaoTexto = labelOpcional || url.substring(0, 25) + '...';
+
+            var thumb = document.createElement('div');
+            thumb.className = 'thumb-placeholder';
+
+            var thumbUrl = obterUrlDaCapa(url, tipo);
+            if (thumbUrl) {
+                var img = document.createElement('img');
+                img.className = 'thumb-image';
+                img.alt = exibicaoTexto;
+                img.src = thumbUrl;
+                img.onerror = function() {
+                    this.style.display = 'none';
+                    var fallback = document.createElement('span');
+                    fallback.className = 'thumb-letter';
+                    fallback.textContent = tipo[0];
+                    thumb.appendChild(fallback);
+                };
+                thumb.appendChild(img);
+            } else {
+                var fallback = document.createElement('span');
+                fallback.className = 'thumb-letter';
+                fallback.textContent = tipo[0];
+                thumb.appendChild(fallback);
+            }
+
+            var content = document.createElement('div');
+            content.className = 'item-content';
+
+            var title = document.createElement('div');
+            title.className = 'item-title';
+            title.textContent = exibicaoTexto;
+
+            var source = document.createElement('div');
+            source.className = 'item-source';
+            source.textContent = tipo;
+
+            content.appendChild(title);
+            content.appendChild(source);
+
+            item.appendChild(thumb);
+            item.appendChild(content);
+
+            if (historyList.firstChild && !labelOpcional) {
+                historyList.insertBefore(item, historyList.firstChild);
+            } else {
+                historyList.appendChild(item);
+            }
+        }
+
+        // Injeta os links de teste pré-definidos ao abrir a página
+        window.onload = function() {
+            // 2 Vídeos do YouTube (Trailers da Big Buck Bunny e Blender Foundation)
+            adicionarAoHistorico('https://www.youtube.com/watch?v=BE9ccDep7MI', 'YouTube', 'Desenho (Pequeno urso o filme)');
+            adicionarAoHistorico('https://youtu.be/prdyKWPODGQ', 'YouTube', 'Desenho (Os Camundongos Aventureiros)');
+            adicionarAoHistorico('https://www.youtube.com/watch?v=sLgQoOOQOy4', 'YouTube', 'Desenho (O Vale Da Agua)');
+            adicionarAoHistorico('https://www.youtube.com/watch?v=XvrMKcn2UC4', 'YouTube', 'Luluzinha (Trocadas ao Nascer)');
+            adicionarAoHistorico('https://www.youtube.com/watch?v=A_wKgsWABXk', 'YouTube', 'Luluzinha (O Jogo do Beijo)');
+            adicionarAoHistorico('https://www.youtube.com/watch?v=cSGRMT2KsOo', 'YouTube', 'Desenho (Peixonauta )');
+            adicionarAoHistorico('https://www.youtube.com/watch?v=O-7GhQzpCuw&t=856s', 'YouTube', 'Pica-Pau (O Natal do Pica-Pau )');
+            adicionarAoHistorico('https://www.youtube.com/watch?v=mS6LwGNJLmU&t=1s', 'YouTube', 'Tv Cultura (Cyberchase)');
+            adicionarAoHistorico('https://www.youtube.com/watch?v=Ezz0XQHpSao', 'YouTube', 'Desenho (MARATONA Novos Looney Tunes)');
+            adicionarAoHistorico('https://www.youtube.com/watch?v=ehc7MR-WK4s', 'YouTube', 'Desenho (Maratona com a Turminha Parte 2)');
+            adicionarAoHistorico('https://www.youtube.com/watch?v=E_DovbgM8OE', 'YouTube', 'Desenho (Maratona com a Turminha Parte3)');
+            adicionarAoHistorico('https://www.youtube.com/watch?v=dAtjKtCw4G8', 'YouTube', 'Cine Gibi 2 (Filme Completo)');
+            adicionarAoHistorico('https://www.youtube.com/watch?v=AzVwcvUA6p8&list=PLuzAjGZP5R0zVeQTWn5JIZZ3beadUwcBx', 'YouTube', 'Desenho (Historinhas de Dragões)');
+            adicionarAoHistorico('https://www.youtube.com/watch?v=iUIiZtWP1Og&list=PLuzAjGZP5R0zVeQTWn5JIZZ3beadUwcBx&index=3', 'YouTube', 'Sagwa (Paciente quase perfeito)');
+            adicionarAoHistorico('https://www.youtube.com/watch?v=N_07f7QwmpE&list=PLuzAjGZP5R0zVeQTWn5JIZZ3beadUwcBx&index=4', 'YouTube', 'Sagwa (O vôo da lua cheia)');
+            adicionarAoHistorico('https://www.youtube.com/watch?v=ML5NbVeJuLA', 'YouTube', 'Pica-Pau (Pica-Pau Com Fome!)');
+            adicionarAoHistorico('https://www.youtube.com/watch?v=6axDldY0L0I&t=398s', 'YouTube', 'Animes Bíblicos (Bíblicos)');
+            adicionarAoHistorico('https://www.youtube.com/watch?v=fSiFwC-cKXA', 'YouTube', 'Superman (O melhor da Supergirl e do Lobo)');
+            adicionarAoHistorico('https://www.youtube.com/watch?v=jwOF-t3xsWw', 'YouTube', 'Johnny Test (A paixão maligna de Johnny)');
+            // 2 Vídeos públicos e abertos hospedados no Google Drive
+            adicionarAoHistorico('https://drive.google.com/file/d/1W3kcEYaeJsfoLiKVdHKJR4TaAzxvdHFy/view?usp=drive_link', 'Google Drive', 'Teste Drive 1 (Sample)');
+            adicionarAoHistorico('https://drive.google.com/file/d/1t_fOqS5pE15b8q-Z5cO3tF9W2mN5GqP0/view', 'Google Drive', 'Teste Drive 2 (Sample)');
+        };
+    </script>
+</body>
+</html>
